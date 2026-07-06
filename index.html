@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Panel de Control · Seguridad Ciudadana</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-950:#F3F5F9;
+    --navy-900:#FFFFFF;
+    --navy-800:#FFFFFF;
+    --navy-700:#EDF0F6;
+    --line:#DDE3EE;
+    --ink-0:#1B2536;
+    --ink-1:#48526A;
+    --ink-2:#7C879E;
+    --verde:#1E9E5A;
+    --verde-dim:#E3F6EA;
+    --amber:#C7860A;
+    --amber-dim:#FBF1DD;
+    --rojo:#D5433E;
+    --rojo-dim:#FBE6E4;
+    --amber-glow: 0 0 0 5px rgba(199,134,10,.16);
+    --verde-glow: 0 0 0 5px rgba(30,158,90,.16);
+    --rojo-glow: 0 0 0 5px rgba(213,67,62,.16);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background: linear-gradient(180deg, #FAFBFD 0%, #F0F3F8 100%);
+    color: var(--ink-0);
+    font-family:'Inter', sans-serif;
+    padding: 28px 30px 50px;
+    min-height:100vh;
+  }
+  .topbar{
+    display:flex; justify-content:space-between; align-items:flex-end;
+    border-bottom:1px solid var(--line);
+    padding-bottom:18px; margin-bottom:22px; flex-wrap:wrap; gap:14px;
+  }
+  .brand-eyebrow{
+    font-family:'JetBrains Mono', monospace; letter-spacing:.14em;
+    font-size:11px; color:var(--amber); text-transform:uppercase; margin-bottom:6px;
+  }
+  h1{
+    font-family:'Barlow Condensed', sans-serif; font-weight:800;
+    font-size:30px; letter-spacing:.01em; text-transform:uppercase;
+    color:var(--ink-0);
+  }
+  .subtitle{ color:var(--ink-2); font-size:13.5px; margin-top:4px; }
+  .clock-block{ text-align:right; }
+  .clock{
+    font-family:'JetBrains Mono', monospace; font-size:20px; color:var(--ink-0); font-weight:700;
+  }
+  .clock-label{ font-size:11px; color:var(--ink-2); text-transform:uppercase; letter-spacing:.08em; margin-top:2px;}
+
+  .status-strip{
+    display:grid; grid-template-columns: repeat(3,1fr); gap:12px; margin-bottom:26px;
+  }
+  .status-pill{
+    background:var(--navy-800); border:1px solid var(--line); border-radius:10px;
+    padding:12px 16px; display:flex; align-items:center; gap:12px;
+    box-shadow: 0 1px 2px rgba(30,41,59,.05), 0 2px 10px rgba(30,41,59,.04);
+  }
+  .status-dot{ width:12px; height:12px; border-radius:50%; flex-shrink:0; }
+  .status-count{ font-family:'JetBrains Mono', monospace; font-size:22px; font-weight:700; }
+  .status-text{ font-size:11.5px; color:var(--ink-2); text-transform:uppercase; letter-spacing:.06em; }
+
+  .grid{
+    display:grid; grid-template-columns: repeat(3, 1fr); gap:18px;
+  }
+  @media (max-width:900px){ .grid{grid-template-columns:1fr;} .status-strip{grid-template-columns:1fr;} }
+
+  .card{
+    background: var(--navy-800);
+    border:1px solid var(--line); border-radius:14px;
+    padding:20px 20px 18px; display:flex; gap:16px; position:relative; overflow:hidden;
+    box-shadow: 0 1px 2px rgba(30,41,59,.05), 0 8px 20px rgba(30,41,59,.05);
+  }
+  .card::before{
+    content:""; position:absolute; top:0; left:0; right:0; height:3px;
+  }
+  .card.verde::before{ background:var(--verde); }
+  .card.amber::before{ background:var(--amber); }
+  .card.rojo::before{ background:var(--rojo); }
+
+  .semaforo{
+    width:34px; background:var(--navy-950); border:1px solid var(--line);
+    border-radius:8px; padding:6px 0; display:flex; flex-direction:column;
+    align-items:center; justify-content:space-between; flex-shrink:0;
+  }
+  .luz{ width:16px; height:16px; border-radius:50%; margin:4px 0; background:#E0E5EF; }
+  .luz.on-rojo{ background:var(--rojo); box-shadow:var(--rojo-glow); }
+  .luz.on-amber{ background:var(--amber); box-shadow:var(--amber-glow); }
+  .luz.on-verde{ background:var(--verde); box-shadow:var(--verde-glow); }
+
+  .card-body{ flex:1; min-width:0; }
+  .kpi-id{ font-family:'JetBrains Mono', monospace; font-size:10.5px; color:var(--ink-2); letter-spacing:.05em; }
+  .kpi-name{ font-family:'Barlow Condensed', sans-serif; font-weight:700; font-size:16.5px; margin-top:2px; line-height:1.15; text-transform:uppercase; }
+  .kpi-value-row{ display:flex; align-items:baseline; gap:8px; margin-top:10px; }
+  .kpi-value{ font-family:'JetBrains Mono', monospace; font-size:30px; font-weight:700; }
+  .kpi-unit{ font-size:13px; color:var(--ink-2); }
+  .kpi-meta{ font-size:11.5px; color:var(--ink-2); margin-top:8px; display:flex; justify-content:space-between; gap:8px; }
+  .badge{
+    font-family:'JetBrains Mono', monospace; font-size:10px; text-transform:uppercase;
+    padding:3px 8px; border-radius:20px; letter-spacing:.06em; font-weight:700;
+  }
+  .badge.verde{ background:var(--verde-dim); color:var(--verde); }
+  .badge.amber{ background:var(--amber-dim); color:var(--amber); }
+  .badge.rojo{ background:var(--rojo-dim); color:var(--rojo); }
+
+  .bar-track{ height:6px; background:var(--navy-950); border-radius:4px; margin-top:12px; overflow:hidden; border:1px solid var(--line);}
+  .bar-fill{ height:100%; border-radius:4px; }
+  .bar-fill.verde{ background:var(--verde); }
+  .bar-fill.amber{ background:var(--amber); }
+  .bar-fill.rojo{ background:var(--rojo); }
+
+  .section-title{
+    font-family:'Barlow Condensed', sans-serif; text-transform:uppercase; letter-spacing:.06em;
+    font-size:15px; color:var(--ink-1); margin:34px 0 12px; display:flex; align-items:center; gap:10px;
+  }
+  .section-title::after{ content:""; flex:1; height:1px; background:var(--line); }
+
+  table{ width:100%; border-collapse:collapse; font-size:12.5px; background:var(--navy-800); border-radius:10px; overflow:hidden; box-shadow: 0 1px 2px rgba(30,41,59,.05), 0 6px 16px rgba(30,41,59,.04); }
+  th, td{ padding:10px 12px; text-align:left; border-bottom:1px solid var(--line); }
+  th{ font-family:'JetBrains Mono', monospace; font-size:10.5px; text-transform:uppercase; color:var(--ink-2); letter-spacing:.05em; background:var(--navy-900);}
+  tr:last-child td{ border-bottom:none; }
+  td.num{ font-family:'JetBrains Mono', monospace; }
+
+  footer{ margin-top:34px; color:var(--ink-2); font-size:11.5px; text-align:center; }
+  .note{
+    margin-top:10px; font-size:11.5px; color:var(--ink-2); background:var(--navy-800);
+    border:1px dashed var(--line); border-radius:10px; padding:10px 14px;
+  }
+</style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div>
+      <div class="brand-eyebrow">Panel de control · Municipalidad / Serenazgo — Comisaría PNP</div>
+      <h1>Indicadores de Seguridad Ciudadana</h1>
+      <div class="subtitle">Monitoreo del proceso de atención de emergencias y patrullaje distrital</div>
+    </div>
+    <div class="clock-block">
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="clock-label" id="today">actualizado</div>
+    </div>
+  </div>
+
+  <div class="status-strip">
+    <div class="status-pill"><span class="status-dot" style="background:var(--verde); box-shadow:var(--verde-glow)"></span><div><div class="status-count" id="countVerde">0</div><div class="status-text">indicadores en verde</div></div></div>
+    <div class="status-pill"><span class="status-dot" style="background:var(--amber); box-shadow:var(--amber-glow)"></span><div><div class="status-count" id="countAmber">0</div><div class="status-text">indicadores en amarillo</div></div></div>
+    <div class="status-pill"><span class="status-dot" style="background:var(--rojo); box-shadow:var(--rojo-glow)"></span><div><div class="status-count" id="countRojo">0</div><div class="status-text">indicadores en rojo</div></div></div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="section-title">Detalle de indicadores</div>
+  <table id="detailTable">
+    <thead>
+      <tr><th>Indicador</th><th>Fórmula</th><th>Meta</th><th>Frecuencia</th><th>Fuente</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <div class="note">Datos simulados con fines académicos (curso Análisis y Gestión de Procesos — UNAP, FIS). No representan cifras oficiales de ninguna institución.</div>
+
+  <footer>Elaborado como trabajo de Responsabilidad Social Universitaria · Análisis y Gestión de Procesos</footer>
+
+<script>
+const kpis = [
+  {
+    id:"IND-01",
+    nombre:"Tiempo de respuesta a emergencias",
+    valor:10.5, unidad:"min",
+    meta:"≤ 8 min",
+    formula:"Suma de tiempos de respuesta / N° de llamadas atendidas",
+    frecuencia:"Diaria",
+    fuente:"Registro de central de emergencias (Serenazgo/PNP)",
+    rangos:{verde:8, amarillo:12}, sentido:"menor_mejor"
+  },
+  {
+    id:"IND-02",
+    nombre:"Denuncias atendidas / recibidas",
+    valor:82, unidad:"%",
+    meta:"≥ 90%",
+    formula:"(N° denuncias atendidas / N° denuncias recibidas) x 100",
+    frecuencia:"Mensual",
+    fuente:"Libro de denuncias de la comisaría",
+    rangos:{verde:90, amarillo:75}, sentido:"mayor_mejor"
+  },
+  {
+    id:"IND-03",
+    nombre:"Patrullajes efectivos por turno",
+    valor:3, unidad:"patrullajes",
+    meta:"≥ 4 por turno",
+    formula:"N° de patrullajes realizados / N° de turnos programados",
+    frecuencia:"Diaria",
+    fuente:"Parte diario de patrullaje",
+    rangos:{verde:4, amarillo:2}, sentido:"mayor_mejor"
+  },
+  {
+    id:"IND-04",
+    nombre:"Percepción de seguridad ciudadana",
+    valor:38, unidad:"%",
+    meta:"≥ 60%",
+    formula:"(N° encuestados que se sienten seguros / N° total encuestados) x 100",
+    frecuencia:"Trimestral",
+    fuente:"Encuesta vecinal de percepción",
+    rangos:{verde:60, amarillo:40}, sentido:"mayor_mejor"
+  },
+  {
+    id:"IND-05",
+    nombre:"Cobertura de cámaras operativas",
+    valor:68, unidad:"%",
+    meta:"≥ 90%",
+    formula:"(N° cámaras operativas / N° cámaras instaladas) x 100",
+    frecuencia:"Mensual",
+    fuente:"Reporte técnico de videovigilancia",
+    rangos:{verde:90, amarillo:70}, sentido:"mayor_mejor"
+  },
+  {
+    id:"IND-06",
+    nombre:"Satisfacción con la atención",
+    valor:55, unidad:"%",
+    meta:"≥ 75%",
+    formula:"(N° usuarios satisfechos / N° usuarios encuestados) x 100",
+    frecuencia:"Trimestral",
+    fuente:"Encuesta de satisfacción al usuario",
+    rangos:{verde:75, amarillo:50}, sentido:"mayor_mejor"
+  }
+];
+
+function getStatus(kpi){
+  const {valor, rangos, sentido} = kpi;
+  if(sentido === "mayor_mejor"){
+    if(valor >= rangos.verde) return "verde";
+    if(valor >= rangos.amarillo) return "amber";
+    return "rojo";
+  } else {
+    if(valor <= rangos.verde) return "verde";
+    if(valor <= rangos.amarillo) return "amber";
+    return "rojo";
+  }
+}
+
+function pctForBar(kpi, status){
+  // purely visual proportion of the bar, capped 8-100
+  if(kpi.sentido === "mayor_mejor") return Math.min(100, Math.max(8, kpi.valor));
+  // menor_mejor: invert scale against a soft ceiling of 2x meta
+  const ceiling = kpi.rangos.amarillo * 1.6;
+  const pct = 100 - Math.min(100, (kpi.valor / ceiling) * 100);
+  return Math.min(100, Math.max(8, pct));
+}
+
+const grid = document.getElementById("grid");
+const tbody = document.querySelector("#detailTable tbody");
+let counts = {verde:0, amber:0, rojo:0};
+
+kpis.forEach(kpi=>{
+  const status = getStatus(kpi);
+  counts[status]++;
+
+  const card = document.createElement("div");
+  card.className = "card " + status;
+  card.innerHTML = `
+    <div class="semaforo">
+      <div class="luz ${status==='rojo'?'on-rojo':''}"></div>
+      <div class="luz ${status==='amber'?'on-amber':''}"></div>
+      <div class="luz ${status==='verde'?'on-verde':''}"></div>
+    </div>
+    <div class="card-body">
+      <div class="kpi-id">${kpi.id}</div>
+      <div class="kpi-name">${kpi.nombre}</div>
+      <div class="kpi-value-row">
+        <span class="kpi-value">${kpi.valor}</span>
+        <span class="kpi-unit">${kpi.unidad}</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill ${status}" style="width:${pctForBar(kpi,status)}%"></div></div>
+      <div class="kpi-meta">
+        <span>Meta: ${kpi.meta}</span>
+        <span class="badge ${status}">${status==='verde'?'OK':status==='amber'?'Alerta':'Crítico'}</span>
+      </div>
+    </div>
+  `;
+  grid.appendChild(card);
+
+  const row = document.createElement("tr");
+  row.innerHTML = `
+    <td>${kpi.nombre}</td>
+    <td>${kpi.formula}</td>
+    <td class="num">${kpi.meta}</td>
+    <td>${kpi.frecuencia}</td>
+    <td>${kpi.fuente}</td>
+  `;
+  tbody.appendChild(row);
+});
+
+document.getElementById("countVerde").textContent = counts.verde;
+document.getElementById("countAmber").textContent = counts.amber;
+document.getElementById("countRojo").textContent = counts.rojo;
+
+function tick(){
+  const now = new Date();
+  document.getElementById("clock").textContent = now.toLocaleTimeString('es-PE');
+  document.getElementById("today").textContent = now.toLocaleDateString('es-PE', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+}
+tick();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
